@@ -1,5 +1,5 @@
 @testset "Energy expressions" begin
-    import AngularMomentumAlgebra: integrate_spinor
+    import AngularMomentumAlgebra: integrate_spinor, spin_angular_overlap, OrbitalRadialOverlap
     import EnergyExpressions: OrbitalMatrixElement, NBodyTerm, NBodyMatrixElement
 
     ome(a, op, b) = OrbitalMatrixElement(a, op, b)
@@ -36,7 +36,51 @@
             cfgs = [sc"1s₀α kp₀α"]
             oo = ov(so"kp₀α", so"kp₀α")
             E = Matrix(I₀, cfgs, [oo])
-            @test E == NBodyMatrixElement[nbt(oo)][:,:]
+            # The spin–angular part of the orbital overlap is
+            # integrated out, leaving only the radial overlap.
+            @test E == NBodyMatrixElement[nbt(OrbitalRadialOverlap(so"kp₀α", so"kp₀α"))][:,:]
+        end
+
+        @testset "Orbital overlaps" begin
+
+            @test integrate_spinor(ov(so"1s₀α", so"2s₀α")) ==
+                1*OrbitalRadialOverlap(so"1s₀α", so"2s₀α")
+            # Different spin, ℓ, or m_ℓ
+            @test iszero(integrate_spinor(ov(so"1s₀α", so"2s₀β")))
+            @test iszero(integrate_spinor(ov(so"2p₀α", so"2s₀α")))
+            @test iszero(integrate_spinor(ov(so"2p₀α", so"2p₁α")))
+            # Different j or m_j
+            @test integrate_spinor(ov(rso"2p-(1/2)", rso"3p-(1/2)")) ==
+                1*OrbitalRadialOverlap(rso"2p-(1/2)", rso"3p-(1/2)")
+            @test iszero(integrate_spinor(ov(rso"2p-(1/2)", rso"2p(1/2)")))
+            @test iszero(integrate_spinor(ov(rso"2p(1/2)", rso"2p(3/2)")))
+
+            # The spin–angular overlaps between non-relativistic and
+            # relativistic spin-orbitals are given by Clebsch–Gordan
+            # coefficients, which form a unitary transform.
+            for (o, ros) in ((o"2p", (ro"2p-", ro"2p")), (o"3d", (ro"3d-", ro"3d")))
+                nr = spin_orbitals(o)
+                rel = vcat(spin_orbitals.(ros)...)
+                @test length(nr) == length(rel)
+                U = [spin_angular_overlap(a, b) for a in nr, b in rel]
+                @test U*U' ≈ I
+                @test U'*U ≈ I
+                @test [spin_angular_overlap(b, a) for a in nr, b in rel] ≈ conj(U)
+            end
+            # ⟨ℓ=1,m_ℓ=1;½,½|j=3/2,m_j=3/2⟩ = 1
+            @test spin_angular_overlap(so"2p₁α", rso"2p(3/2)") ≈ 1
+            # ⟨ℓ=1,m_ℓ=0;½,½|j=1/2,m_j=1/2⟩ = -1/√3
+            @test spin_angular_overlap(so"2p₀α", rso"2p-(1/2)") ≈ -1/√3
+            @test spin_angular_overlap(rso"2p-(1/2)", so"2p₀α") ≈ -1/√3
+            @test iszero(spin_angular_overlap(so"2p₁α", rso"2p-(1/2)"))
+            @test iszero(spin_angular_overlap(so"2s₀α", rso"2p-(1/2)"))
+
+            @test integrate_spinor(ov(so"2p₁α", rso"3p(3/2)")) ==
+                1*OrbitalRadialOverlap(so"2p₁α", rso"3p(3/2)")
+            t = integrate_spinor(ov(so"2p₀α", rso"3p-(1/2)"))
+            @test t.factors == [OrbitalRadialOverlap(so"2p₀α", rso"3p-(1/2)")]
+            @test t.coeff ≈ -1/√3
+            @test iszero(integrate_spinor(ov(so"2p₁α", rso"3p-(1/2)")))
         end
     end
 
