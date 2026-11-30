@@ -82,6 +82,26 @@
         function_name(first(f.args))
     end
 
+    # The expansion of @doc is an implementation detail of Base,
+    # which has changed between Julia versions (e.g. as of Julia 1.12,
+    # the documented function definition is wrapped in an `if true`
+    # block and assigned to a temporary variable). We therefore
+    # search for the generated function definition and the call to
+    # Base.Docs.doc! instead of assuming their exact locations.
+    function find_expr(pred, ex)
+        pred(ex) && return ex
+        ex isa Expr || return nothing
+        for arg in ex.args
+            r = find_expr(pred, arg)
+            isnothing(r) || return r
+        end
+        nothing
+    end
+    find_function_definition(ex) =
+        find_expr(e -> e isa Expr && e.head == :function, ex)
+    find_doc_call(ex) =
+        find_expr(e -> e isa Expr && e.head == :call && first(e.args) == Base.Docs.doc!, ex)
+
     @testset "Function generators" begin
         sr = :(ℓ′ == ℓ)
         bsr = quote
@@ -102,7 +122,7 @@
             @test function_definition_name(g) == :(Base.iszero)
             @test g.args[1].args == [:(Base.iszero), :((n′, ℓ′)), :(tensor::Dipole), :((n,ℓ))]
             @test g.args[2].args[1] == lnn
-            @test remove_line_numbers(g.args[2]).args[1] == [:((ℓ′ == ℓ - 1 || ℓ′ == ℓ + 1) || return true), false]
+            @test remove_line_numbers(g.args[2]).args == [:((ℓ′ == ℓ - 1 || ℓ′ == ℓ + 1) || return true), false]
         end
 
         @testset "generate_rme" begin
@@ -191,12 +211,12 @@
             @test function_definition_name(fa) == :(Base.iszero)
 
             @test fb.head == :block
-            @test function_definition_name(first(fb.args)) == :rme
-            @test first(fb.args[2].args) == Base.Docs.doc!
+            @test function_definition_name(find_function_definition(fb)) == :rme
+            @test !isnothing(find_doc_call(fb))
 
             @test fc.head == :block
-            @test function_definition_name(first(fc.args)) == :couplings
-            @test first(fc.args[2].args) == Base.Docs.doc!
+            @test function_definition_name(find_function_definition(fc)) == :couplings
+            @test !isnothing(find_doc_call(fc))
         end
 
         @testset "Gradient" begin
@@ -229,13 +249,14 @@
             @test function_definition_name(fa) == :(Base.iszero)
 
             @test fb.head == :block
-            @test function_definition_name(first(fb.args)) == :rme
-            @test first(fb.args[2].args) == Base.Docs.doc!
+            @test function_definition_name(find_function_definition(fb)) == :rme
+            @test !isnothing(find_doc_call(fb))
 
             @test fc.head == :block
-            @test function_definition_name(first(fc.args)) == :couplings
-            @test function_name(fc.args[1].args[2].args[2]) == :error
-            @test first(fc.args[2].args) == Base.Docs.doc!
+            fcdef = find_function_definition(fc)
+            @test function_definition_name(fcdef) == :couplings
+            @test function_name(remove_line_numbers(fcdef.args[2]).args[1]) == :error
+            @test !isnothing(find_doc_call(fc))
         end
     end
 end

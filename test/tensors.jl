@@ -92,8 +92,8 @@
         C = many_electron_scalar_product(OrbitalAngularMomentum(), SpinAngularMomentum())
 
         @test string(A) == "[𝐉̂⁽¹⁾₀]"
-        @test string(B) == "[𝐉̂⁽¹⁾]² + 2.0[𝐉̂⁽¹⁾(1)⋅𝐉̂⁽¹⁾(2)]"
-        @test string(C) == "[𝐋̂⁽¹⁾⋅𝐒̂⁽¹⁾] + 2.0[𝐋̂⁽¹⁾(1)⋅𝐒̂⁽¹⁾(2)]"
+        @test string(B) == "[𝐉̂⁽¹⁾]² + 2[𝐉̂⁽¹⁾(1)⋅𝐉̂⁽¹⁾(2)]"
+        @test string(C) == "[𝐋̂⁽¹⁾⋅𝐒̂⁽¹⁾] + 2[𝐋̂⁽¹⁾(1)⋅𝐒̂⁽¹⁾(2)]"
 
         @test all(Matrix(A, H_cfgs) .≈ 1/2*NBodyMatrixElement[oro((a,a)) 0.0; 0.0 -oro((b,b))])
         @test all(Matrix(A, He_cfgs) .≈ 1/2*NBodyMatrixElement[oro((ra,ra))-oro((rb,rb))])

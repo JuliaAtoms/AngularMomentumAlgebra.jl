@@ -80,9 +80,9 @@ is the Heaviside function, we can rewrite the Coulomb interaction as
 CoulombInteractionMultipole
 CoulombPotentialMultipole
 CoulombTensor
-system(::Type{CoulombTensor})
-rme((n′,ℓ′), ::CoulombTensor, (n,ℓ))
-AngularMomentumAlgebra.couplings(tensor::CoulombTensor, (n,ℓ)::Tuple{<:Number, <:Number})
+system(::Type{<:CoulombTensor})
+rme(::Any, ::CoulombTensor{k}, ::Any) where k
+AngularMomentumAlgebra.couplings(::CoulombTensor{k}, ::Any) where k
 ```
 
 ```@meta

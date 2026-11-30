@@ -166,6 +166,9 @@ uncoupling formula:
 matrix_element((γj₁′, γj₂′, j′, m′)::Tuple{<:Any, <:Any, <:Number, <:Number},
                𝐓ᵏq::TensorComponent,
                (γj₁, γj₂, j, m)::Tuple{<:Any, <:Any, <:Number, <:Number})
+matrix_element((γj₁′, γj₂′, j′, m′)::Tuple{<:Any, Tuple{}, <:Number, <:Number},
+               𝐓ᵏq::TensorComponent,
+               (γj₁, γj₂, j, m)::Tuple{<:Any, Tuple{}, <:Number, <:Number})
 ```
 
 ### Evaluation in subspace

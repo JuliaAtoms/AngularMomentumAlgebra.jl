@@ -19,9 +19,9 @@ Y^k_q.
 
 ```@docs
 SphericalTensor
-system(::Type{SphericalTensor})
-rme(ℓ′::Real,𝐂̂ᵏ::SphericalTensor,ℓ::Real)
-AngularMomentumAlgebra.couplings(tensor::SphericalTensor,ℓ)
+system(::Type{<:SphericalTensor})
+rme(::Any,::SphericalTensor{k},::Any) where k
+AngularMomentumAlgebra.couplings(::SphericalTensor{k},::Any) where k
 AngularMomentumAlgebra.ranks
 ```
 
@@ -46,8 +46,8 @@ r
 Dipole
 system(::Type{Dipole})
 AngularMomentumAlgebra.RadialOperator
-rme((n′,ℓ′), ::Dipole, (n,ℓ))
-AngularMomentumAlgebra.couplings(tensor::Dipole, (n,ℓ)::Tuple{<:Number, <:Number})
+rme(::Any, ::Dipole, ::Any)
+AngularMomentumAlgebra.couplings(::Dipole, ::Any)
 ```
 
 #### `AngularMomentumAlgebra.Dipoles`
