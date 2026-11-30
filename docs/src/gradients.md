@@ -198,8 +198,8 @@ julia> dot(c, ∂x, a)
 Gradient
 system(::Type{Gradient})
 AngularMomentumAlgebra.RadialGradientOperator
-rme((n′,ℓ′)::Tuple{<:Number, <:Number}, ::Gradient, (n,ℓ)::Tuple{<:Number, <:Number})
-AngularMomentumAlgebra.couplings(tensor::Gradient, (n,ℓ)::Tuple{<:Number, <:Number})
+rme(::Any, ::Gradient, ::Any)
+AngularMomentumAlgebra.couplings(::Gradient, ::Any)
 ```
 
 ### Reduced gradient
@@ -207,8 +207,8 @@ AngularMomentumAlgebra.couplings(tensor::Gradient, (n,ℓ)::Tuple{<:Number, <:Nu
 ```@docs
 ReducedGradient
 system(::Type{ReducedGradient})
-rme((n′,ℓ′)::Tuple{<:Number, <:Number}, ::ReducedGradient, (n,ℓ)::Tuple{<:Number, <:Number})
-AngularMomentumAlgebra.couplings(tensor::ReducedGradient, (n,ℓ)::Tuple{<:Number, <:Number})
+rme(::Any, ::ReducedGradient, ::Any)
+AngularMomentumAlgebra.couplings(::ReducedGradient, ::Any)
 ```
 
 #### `AngularMomentumAlgebra.LinearMomenta`

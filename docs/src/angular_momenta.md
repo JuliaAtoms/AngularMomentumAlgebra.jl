@@ -37,7 +37,7 @@ AngularMomentumAlgebra.couplings(tensor::SpinAngularMomentum, s)
 
 ```@docs
 TotalAngularMomentum
-rme((ℓ′,s′,J′)::Tuple{<:Number, <:Number, <:Number}, ::TotalAngularMomentum, (ℓ,s,J)::Tuple{<:Number, <:Number, <:Number})
-AngularMomentumAlgebra.couplings(tensor::TotalAngularMomentum, (ℓ,s,J)::Tuple{<:Number, <:Number, <:Number})
+rme(::Any, ::TotalAngularMomentum, ::Any)
+AngularMomentumAlgebra.couplings(tensor::TotalAngularMomentum, ::Any)
 ```
 

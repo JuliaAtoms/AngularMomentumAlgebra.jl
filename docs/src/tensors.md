@@ -3,6 +3,7 @@
 ```@meta
 DocTestSetup = quote
     using AngularMomentumAlgebra
+    using EnergyExpressions
     using AtomicLevels
     using LinearAlgebra
 end
@@ -11,9 +12,14 @@ end
 ```@docs
 Tensor
 TensorComponent
+LinearAlgebra.dot
 AngularMomentumAlgebra.LinearCombinationTensor
 system(::Type{<:Tensor})
 AngularMomentumAlgebra.OrbitalRadialOverlap
+AngularMomentumAlgebra.OrbitalRadialMatrixElement
+EnergyExpressions.isdependent
+EnergyExpressions.numbodies
+Base.diff
 TensorOperator
 many_electron_scalar_product
 ```

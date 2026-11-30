@@ -20,4 +20,5 @@ AngularMomentumAlgebra.parse_selection_rule
 AngularMomentumAlgebra.generate_iszero
 AngularMomentumAlgebra.generate_rme
 AngularMomentumAlgebra.generate_couplings
+AngularMomentumAlgebra.wrap_show_debug
 ```
